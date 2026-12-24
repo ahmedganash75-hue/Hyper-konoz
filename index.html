@@ -28,6 +28,7 @@ input{width:100%;margin-top:8px;padding:10px;border:1px solid var(--line);border
 <p>اختار طلباتك وابعتها على واتساب. السجاير لمن هم فوق ١٨ سنة فقط، وبنتأكد من السن عند التسليم.</p>
 <p><b>🛵 التوصيل داخل مدينة العاشر من رمضان فقط</b><br>مصاريف التوصيل من ٢٥ إلى ٧٠ جنيه حسب مكانك</p>
 <input id="q" placeholder="دوّر على صنف" aria-label="بحث">
+<nav id="tabs" style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0"></nav>
 <div id="list"></div>
 <h2>السلة</h2>
 <div id="total">السلة فاضية، ضيف أول صنف.</div>
@@ -40,10 +41,15 @@ input{width:100%;margin-top:8px;padding:10px;border:1px solid var(--line);border
 </main>
 <script>
 const PHONE='201007949244';
-const P=[['إل إم أحمر',95],['إل إم أزرق',90],['إل إم أبيض',90],['إل إم توت',90],['ميريت',125],['مارلبورو أحمر',115],['مارلبورو أبيض',115],['🧀 شيبسي جبنة',10],['🧀 شيبسي جبنة متبلة',10],['🌶️ شيبسي شطة وليمون',10],['🧂 شيبسي ملح',10],['🍢 شيبسي كباب',10],['🍬 شيبسي فلفل حلو',10]];
+const P=[['بيبسي كانز ستار',17],['بيبسي دايت',17],['سفن كانز ستار',17],['سفن دايت',17],['ميرندا برتقال كانز ستار',17],['ميرندا تفاح كانز ستار',17],['مونت ديو',17],['بيبسي ١.٥ لتر',40],['سفن ١.٥ لتر',40],['ميرندا برتقال ١.٥ لتر',40],['بيبسي ٢.٥ لتر',45],['سفن ٢.٥ لتر',45],['ميرندا برتقال ٢.٥ لتر',45],['إل إم أحمر',95],['إل إم أزرق',90],['إل إم أبيض',90],['إل إم توت',90],['ميريت',125],['مارلبورو أحمر',115],['مارلبورو أبيض',115],['🧀 شيبسي جبنة',10],['🧀 شيبسي جبنة متبلة',10],['🌶️ شيبسي شطة وليمون',10],['🧂 شيبسي ملح',10],['🍢 شيبسي كباب',10],['🍬 شيبسي فلفل حلو',10]];
 const C={};const $=id=>document.getElementById(id);
+let cat='الكل';
+const K=n=>n.includes('شيبسي')?'شيبسي':/إل إم|ميريت|مارلبورو/.test(n)?'سجاير':'مشروبات غازية';
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.textContent;$('q').value='';draw()};
+const I=n=>{if(K(n)!=='مشروبات غازية')return'';const c=/برتقال/.test(n)?'#f28c1b':/تفاح/.test(n)?'#8bc34a':/سفن/.test(n)?'#1f9d55':/مونت/.test(n)?'#c6d92b':'#5a2a14';const cap='<rect x="8" y="1" width="8" height="5" fill="#999"/>';return `<svg width="28" height="48" viewBox="0 0 24 44" aria-hidden="true">${n.includes('لتر')?cap+`<path d="M9 6h6v5l5 7v22q0 3-3 3H7q-3 0-3-3V18l5-7z" fill="${c}"/>`:`<rect x="5" y="8" width="14" height="3" fill="#999"/><rect x="3" y="11" width="18" height="30" rx="3" fill="${c}"/>`}<rect x="4" y="24" width="16" height="7" fill="#fff" opacity=".8"/></svg>`};
 function draw(){
- $('list').innerHTML=P.map(([n,p],i)=>n.includes($('q').value)?`<div class="row"><b>${n}</b><span>${p} ج</span>${C[i]?`<button data-i="${i}" data-d="-1" aria-label="أقل">−</button><span>${C[i]}</span>`:''}<button data-i="${i}" data-d="1" aria-label="زود">+</button></div>`:'').join('');
+ $('tabs').innerHTML=['الكل','مشروبات غازية','شيبسي','سجاير'].map(c=>`<button${c===cat?' style="background:var(--hi);color:#102a1c"':''}>${c}</button>`).join('');
+ $('list').innerHTML=P.map(([n,p],i)=>($('q').value?n.includes($('q').value):cat==='الكل'||K(n)===cat)?`<div class="row">${I(n)}<b>${n}</b><span>${p} ج</span>${C[i]?`<button data-i="${i}" data-d="-1" aria-label="أقل">−</button><span>${C[i]}</span>`:''}<button data-i="${i}" data-d="1" aria-label="زود">+</button></div>`:'').join('');
  const items=Object.keys(C).filter(i=>C[i]);
  const sum=items.reduce((s,i)=>s+C[i]*P[i][1],0);
  const lines=items.map(i=>`${P[i][0]} × ${C[i]} = ${C[i]*P[i][1]} جنيه`);
